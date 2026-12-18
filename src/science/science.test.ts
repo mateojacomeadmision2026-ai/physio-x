@@ -84,11 +84,22 @@ it('rampas cardíacas conservan volumen en ambas fases isovolumétricas',async()
 const {cycle}=await import('./core')
 expect(cycle(.05,120,50).v).toBe(120)
 expect(cycle(.5,120,50).v).toBe(50)
-expect(cycle(1,120,50)).toEqual(cycle(0,120,50))
+expect(cycle(1,120,50).v).toBe(cycle(0,120,50).v)
+expect(cycle(1,120,50).p).toBeCloseTo(cycle(0,120,50).p,12)
 })
 it('agua libre, contracorriente y signos de retroalimentación',()=>{
 expect(find('freewater').fn(600,1,300)).toBe(-1)
 expect(find('adh').fn(1,900,100)).toBe(900)
 expect(find('baro').fn(10,15,.8,4)).toBeLessThan(0)
 expect(find('thyroid').fn(2,2)).toBeLessThan(find('thyroid').fn(1,2))
+})
+it('los módulos aislados no alteran la hemodinámica y el exceso de glucosa se corrige',()=>{
+let b=rest
+for(let i=0;i<1200;i++)b=step(b,scenarios['Estímulo de glucosa'])
+expect(b.insulin).toBeGreaterThan(1);expect(b.glucagon).toBeLessThan(1)
+const peak=b.glucose
+for(let i=0;i<2400;i++)b=step(b,scenarios['Filtración reducida'])
+expect(b.glucose).toBeLessThan(peak)
+expect(read(b).gfr).toBeCloseTo(50)
+expect(b.fc).toBeCloseTo(72,1)
 })

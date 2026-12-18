@@ -39,3 +39,6 @@ La primera versión pasada por Chromium (11/11) se envió a main en 574e6bd. Pag
 
 ## Segunda ampliación
 71 prácticas en el registro con ejemplos y 120 preguntas / 120 tarjetas, contando las adaptaciones entre formatos. Se sincronizó P-V con fase y válvulas, y la ventilación con cadencia y amplitud. Pruebas nuevas para rampas de volumen, retroalimentación y respaldo. Siguiente: verificar los 13 recorridos y documentar el registro completo.
+
+## Motor 1.1
+Añadidas perturbaciones de contractilidad, Kf y glucosa con migración de entradas 1.0 y validación de versión. Las últimas dos pruebas son aisladas. Pasaron 119 pruebas locales tras usar una tolerancia de 10⁻¹² para el cierre del bucle (error de seno de π de unos 5 × 10⁻¹⁵). Los 13 recorridos pasaron antes de esta ampliación. Próximo paso: nueva instalación, documentación y validación integral final.
