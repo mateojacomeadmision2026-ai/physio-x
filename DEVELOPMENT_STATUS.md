@@ -18,3 +18,6 @@ Manifiesto, iconos, configuración de Vite, TypeScript, lint y service worker es
 
 ## Motor científico
 51 fichas de cálculo y barrido, axón HH en worker y 10 escenarios de integración conceptual en src/science. Vitest 89/89, incluidos GC 5,25 y convergencia a dos pasos. Se corrigió la conversión de R y su referencia de prueba (891267681 Pa·s/m³ dividido por 133,322 y 60 000). La verificación numérica no es validación clínica. Siguiente: conectar currículo, registro y vistas.
+
+## Currículo y panel
+15 introducciones con correlaciones y casos, 51 lecciones de modelo en preparación. Esquema local de IndexedDB, estado y rutas montados. Bibliografía identificada, HTTP 403 del proxy a OpenStax y PMC, lectura externa no verificada. Faltan los módulos de ruta y comprobar la interfaz. Siguiente: laboratorio y organismo.
