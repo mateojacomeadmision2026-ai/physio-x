@@ -4,7 +4,7 @@ export const atlas=['Organismo','Corazón','Pulmones','Cerebro','Neurona','Sinap
 type V=[number,number,number]
 export type Part={name:string,note:string,system:number,color:string,mesh:T.Mesh,points:V[],radius:V,move?:(phase:number)=>void}
 const red='#fa566c',pink='#ed90ad',blue='#4289e8',cyan='#4edbf5',violet='#be87fe',amber='#ffae52',mint='#3ce4b1'
-export function build(name:string,detail=24){
+export function build(name:string,detail=24,ed=120,es=50,tidal=500){
 const parts:Part[]=[]
 function shape(label:string,note:string,system:number,color:string,points:V[],r:V,custom?:T.BufferGeometry){
 const vectors=points.map(p=>new T.Vector3(...p))
@@ -33,7 +33,7 @@ ball('Tronco encefálico','Participa en el control de la respiración.',4,blue,[
 function lungs(y=0,k=1){
 for(const i of [-1,1]){
 const b=ball(i<0?'Pulmón derecho':'Pulmón izquierdo','Los alvéolos intercambian gases con capilares.',1,blue,[i*.69*k,y-.13*k,0],[.52*k,.97*k,.55*k]);b.mesh.rotation.z=i*.19
-pulse(b,.08,t=>-.5*Math.cos(2*Math.PI*t))
+pulse(b,.08*tidal/500,t=>-.5*Math.cos(2*Math.PI*t))
 for(let j=-1;j<=1;j++)tube('Bronquios','Distribuyen el aire hacia las unidades respiratorias.',1,cyan,.055*k,[0,y+.55*k,.4*k],[i*.5*k,y+.24*k,.51*k],[i*(.71+j*.21)*k,y-.43*k,.56*k])
 }
 tube('Tráquea','Conduce el aire. Su luz se mantiene por cartílago.',1,cyan,.12*k,[0,y+.5*k,.4*k],[0,y+1.5*k,.25*k])
@@ -74,8 +74,10 @@ for(const i of [-1,1]){
 const side=i<0?'derech':'izquierd'
 ball('Aurícula '+side+'a',i<0?'Recibe retorno venoso sistémico.':'Recibe sangre de las venas pulmonares.',0,i<0?blue:pink,[i*.49,.52,-.05],[.52,.51,.52])
 const b=ball('Ventrículo '+side+'o',i<0?'Bombea hacia la arteria pulmonar.':'Genera la presión sistémica.',0,i<0?'#9177bd':red,[i*.42,-.36,.1],[.57,i<0?.75:.94,.61])
-b.mesh.rotation.z=.23;pulse(b,.21,t=>cycle(t,1,0).v-1)
+b.mesh.rotation.z=.23;pulse(b,1,t=>Math.cbrt(cycle(t,ed,es).v/120)-1)
 tube(i===1?'Aorta':'Tronco pulmonar',i===1?'Amortigua la eyección con su elasticidad.':'Lleva sangre hacia el pulmón.',0,i===1?red:blue,.17,[i*.22,.15,.36],[i*.12,1.04,.38],[i*.54,1.31,.17],[i*.83,.95,-.4])
+const semilunar=ball(i===1?'Aórtica':'Pulmonar','Válvula de salida abierta en eyección.',0,amber,[i*.16,.79,.56],[.14,.04,.05])
+semilunar.move=t=>{semilunar.mesh.rotation.z=t>=.08&&t<.42?i*1.25:0}
 const valve=ball(i===1?'Mitral':'Tricúspide','Válvula de entrada abierta en el llenado.',0,cyan,[i*.46,.15,.61],[.26,.065,.065])
 valve.move=t=>{valve.mesh.rotation.z=t>.53?i*1.25:0}
 }break

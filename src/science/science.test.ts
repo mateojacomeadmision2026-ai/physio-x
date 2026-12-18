@@ -80,3 +80,15 @@ it.each(Object.entries(scenarios))(
     if (name === "Hipoventilación") expect(a.ph).toBeLessThan(7.4);
   },
 );
+it('rampas cardíacas conservan volumen en ambas fases isovolumétricas',async()=>{
+const {cycle}=await import('./core')
+expect(cycle(.05,120,50).v).toBe(120)
+expect(cycle(.5,120,50).v).toBe(50)
+expect(cycle(1,120,50)).toEqual(cycle(0,120,50))
+})
+it('agua libre, contracorriente y signos de retroalimentación',()=>{
+expect(find('freewater').fn(600,1,300)).toBe(-1)
+expect(find('adh').fn(1,900,100)).toBe(900)
+expect(find('baro').fn(10,15,.8,4)).toBeLessThan(0)
+expect(find('thyroid').fn(2,2)).toBeLessThan(find('thyroid').fn(1,2))
+})

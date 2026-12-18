@@ -36,3 +36,6 @@ Pruebas de navegación, restauración, atlas y anchos 320–1440 pasaron. La pru
 
 ### Hito en main
 La primera versión pasada por Chromium (11/11) se envió a main en 574e6bd. Pages sigue deshabilitado por un 403 de la integración. Se incorporaron 34 preguntas de aplicación (15 gráficas, 4 imágenes y 15 de razonamiento) y tarjetas derivadas. 93 pruebas Vitest pasan. Siguiente: sincronización cardíaca y ampliar mecanismos específicos antes de la validación final.
+
+## Segunda ampliación
+71 prácticas en el registro con ejemplos y 120 preguntas / 120 tarjetas, contando las adaptaciones entre formatos. Se sincronizó P-V con fase y válvulas, y la ventilación con cadencia y amplitud. Pruebas nuevas para rampas de volumen, retroalimentación y respaldo. Siguiente: verificar los 13 recorridos y documentar el registro completo.

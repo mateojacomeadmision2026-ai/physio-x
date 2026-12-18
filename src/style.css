@@ -184,3 +184,6 @@ details .row{margin-top:14px}
 @container (max-width:440px){.tag,.tag.hot{--edge:86px}.tag strong{font-size:11px;padding:7px 9px}}
 @container (max-width:330px){.tag strong{font-size:10px;padding:5px 6px}.tag,.tag.hot{--edge:70px}}
 .quizimage{display:block;width:min(225px,100%);border-radius:18px;margin:14px auto}.flash .chart{margin-top:24px}
+section section .scene{height:280px}
+@media(max-width:1230px){.navlink.n4{font-size:.8rem;gap:8px;padding-inline:9px}}
+@media(max-width:760px){.pageheading>select{width:100%}}

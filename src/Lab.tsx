@@ -27,11 +27,22 @@ const m=find(id),s=systems[m.system],lesson=route==='leccion',calc=route==='calc
 const history=user.runs.filter(r=>r.id===m.id)
 const run=history.find(r=>r.date===Number(extra))
 const [values,set]=useState(run?.params||initial(m)),[axis,vary]=useState(run?.axis||0),[guide,mode]=useState(false),[compare,overlay]=useState(''),[saved,save]=useState(0),[draft,write]=useState(run??journal(m.name,m.id,[],[],0)),[atlas,show]=useState(false)
+const [animate,runCycle]=useState(false)
 const [invalid,error]=useState('')
 useEffect(()=>{if(lesson)update({last:m.id})
 // Record navigation only, not subsequent edits.
  // eslint-disable-next-line react-hooks/exhaustive-deps
 },[lesson,m.id])
+useEffect(()=>{
+if(!animate)return
+let last=performance.now()
+const timer=setInterval(()=>{
+const now=performance.now(),elapsed=Math.min(100,now-last)
+last=now
+if(!document.hidden)set(v=>v.with(0,(v[0]+elapsed/3000)%1))
+},50)
+return()=>clearInterval(timer)
+},[animate])
 if(route==='hh')return <HH/>
 const pv=m.id==='pv'&&axis===0
 function series(x:number[]){return sweep(m,x,axis).map(([q,y]):Point=>pv?[cycle(q,x[1],x[2]).v,y]:[q,y])}
@@ -45,26 +56,30 @@ return <Page title={lab?'PHYSIO LAB':calc?'Calculadora fisiológica':m.name} des
 <section className="stack"><div className="between wrap"><a href={'#sistema/'+s.id}>{s.name}</a><small>{m.kind} · v{m.version}</small></div>
 {!lesson&&<h2>{m.name}</h2>}
 {lesson&&<><h3>Objetivo</h3>Explicar cómo cambia {m.output.toLowerCase()} al variar {variable.label.toLowerCase()} y reconocer los supuestos del modelo.<p>{s.text}</p><h3>Ejemplo resuelto</h3><Example m={m} values={initial(m)}/></>}
+{pv&&!calc&&<div className="stack">
+<div className="between wrap"><button onClick={()=>{runCycle(!animate);error('');show(true);save(0)}}>{animate?'Pausar ciclo':'Animar ciclo 3D'}</button><b>{values[0]<.08?'Contracción isovolumétrica':values[0]<.42?'Eyección':values[0]<.53?'Relajación isovolumétrica':'Llenado'}</b></div>
+<small>Ciclo en cámara lenta · {fmt(values[0]*100,1)} % · {fmt(cycle(values[0],values[1],values[2]).v)} mL · {fmt(result)} mmHg</small>
+{atlas&&<Suspense fallback="Cargando…"><Atlas embedded id="Corazón" phase={values[0]} volumes={[values[1],values[2]]}/></Suspense>}</div>}
 {!calc&&<Chart title={pv?'Bucle presión-volumen':m.name} x={xLabel} y={yLabel} points={points} second={other?.points||(compare==='base'?series(initial(m)):undefined)} marker={[pv?cycle(values[0],values[1],values[2]).v:values[axis],result]} desc={pv?'Recorre el ciclo con el control de fase. El ancho equivale al volumen expulsado.':'Respuesta al variar '+variable.label.toLowerCase()+' con los demás parámetros fijos.'}/>}
 {!calc&&<div className="between wrap"><select aria-label="Comparar" value={compare} onChange={e=>overlay(e.target.value)}><option value="">Sin comparación</option><option value="base">Comparar con el inicio</option>{history.filter(r=>r.axis===axis).map(r=><option key={r.date} value={r.date}>{r.title} · {new Date(r.date).toLocaleString()}</option>)}</select><button onClick={()=>csv(points,xLabel,yLabel)}><Download/>CSV</button></div>}
 {!lesson&&<Example m={m} values={values}/>}
 <h3>Interpretación y límites</h3>{m.notes}
 <Ref id={m.id}/>
-<div className="row wrap"><button onClick={()=>show(!atlas)}>{atlas?'Ocultar':'Mostrar'} modelo 3D</button><a href={lesson?'#lab/'+m.id:'#leccion/'+m.id}>{lesson?'Realizar experimento':'Estudiar lección'} →</a>{s.id===4&&<a href="#hh">Hodgkin-Huxley →</a>}</div>
-{atlas&&<Suspense fallback="Cargando…"><Atlas id={atlasName} embedded phase={pv?values[0]:undefined} rate={m.id==='gc'?values[0]:m.id==='ve'?values[0]:m.id==='va'?values[1]:undefined}/></Suspense>}
+<div className="row wrap"><button onClick={()=>{show(!atlas);runCycle(false)}}>{atlas?'Ocultar':'Mostrar'} modelo 3D</button><a href={lesson?'#lab/'+m.id:'#leccion/'+m.id}>{lesson?'Realizar experimento':'Estudiar lección'} →</a>{s.id===4&&<a href="#hh">Hodgkin-Huxley →</a>}</div>
+{atlas&&!pv&&<Suspense fallback="Cargando…"><Atlas id={atlasName} embedded tidal={m.id==='ve'?values[1]:m.id==='va'?values[0]:undefined} rate={m.id==='gc'?values[0]:m.id==='ve'?values[0]:m.id==='va'?values[1]:undefined}/></Suspense>}
 </section>
 {lesson&&<section><h2>Error frecuente</h2><p>{s.error}</p><Case sys={s.id}/></section>}
 {lab&&<section className="stack"><h2>Registro de laboratorio</h2>
 {(['hypothesis','observation','conclusion'] as const).map((k,i)=><label key={k}>{['Hipótesis','Observaciones','Conclusión'][i]}<textarea value={draft[k]} onChange={e=>{write({...draft,[k]:e.target.value});save(0)}}/></label>)}
-<div className="row wrap"><button disabled={!!invalid} className="primary" onClick={()=>{const r={...draft,...journal(m.name,m.id,points,values,axis),hypothesis:draft.hypothesis,observation:draft.observation,conclusion:draft.conclusion};update({runs:user.runs.concat(r),sim:Array.from(new Set([...user.sim,m.id]))});save(r.date)}}><Save/>Guardar experimento</button><button onClick={()=>print()}><Printer/>Imprimir</button>{saved>0&&<a href="#cuaderno">Guardado · Ver cuaderno</a>}</div><Case sys={s.id}/></section>}
+<div className="row wrap"><button disabled={!!invalid||animate} className="primary" onClick={()=>{const r={...draft,...journal(m.name,m.id,points,values,axis),hypothesis:draft.hypothesis,observation:draft.observation,conclusion:draft.conclusion};update({runs:user.runs.concat(r),sim:Array.from(new Set([...user.sim,m.id]))});save(r.date)}}><Save/>Guardar experimento</button><button onClick={()=>print()}><Printer/>Imprimir</button>{saved>0&&<a href="#cuaderno">Guardado · Ver cuaderno</a>}</div><Case sys={s.id}/></section>}
 </div>
 <div><section className="stack">
-<div className="between"><h2>Parámetros</h2><button title="Reiniciar" className="plain" onClick={()=>{set(initial(m));save(0);error('');overlay('')}}><RotateCcw/></button></div>
+<div className="between"><h2>Parámetros</h2><button title="Reiniciar" className="plain" onClick={()=>{runCycle(false);set(initial(m));save(0);error('');overlay('')}}><RotateCcw/></button></div>
 {lab&&<><div className="row"><button className={!guide?'selected':''} onClick={()=>mode(false)}>Libre</button><button className={guide?'selected':''} onClick={()=>mode(true)}>Guiado</button></div>{guide&&<small>1. Predice el cambio en {m.output.toLowerCase()}. 2. Selecciona una variable y modifica solo esa. 3. Compara con el inicio y explica el resultado en el registro.</small>}</>}
-{!calc&&m.params.length>1&&<label>Eje de exploración<select value={axis} onChange={e=>{vary(+e.target.value);overlay('');save(0)}}>{m.params.map((p,i)=><option key={i} value={i}>{p.label}</option>)}</select></label>}
+{!calc&&m.params.length>1&&<label>Eje de exploración<select value={axis} onChange={e=>{runCycle(false);vary(+e.target.value);overlay('');save(0)}}>{m.params.map((p,i)=><option key={i} value={i}>{p.label}</option>)}</select></label>}
 {m.params.map((p,i)=><label key={i} className="param"><span className="between"><span>{p.label} <small>{p.unit}</small></span>
-<input aria-label={p.label} type="number" disabled={guide&&axis!==i} min={p.min} max={p.max} step={p.step} value={invalid.startsWith(i+':')?invalid.slice(2):values[i]} onChange={e=>{const v=e.target.valueAsNumber;save(0);if(!Number.isFinite(v)||v<p.min||v>p.max){error(i+':'+e.target.value);return}error('');track();set(values.with(i,v))}}/></span>
-<input aria-label={'Ajustar '+p.label} type="range" value={values[i]} disabled={guide&&axis!==i} min={p.min} max={p.max} step={p.step} onChange={e=>{error('');track();set(values.with(i,+e.target.value));save(0)}}/><small className="between"><span>{fmt(p.min)}</span>{fmt(p.max)}</small></label>)}
+<input aria-label={p.label} type="number" disabled={guide&&axis!==i} min={p.min} max={p.max} step={p.step} value={animate&&i===0?+values[0].toFixed(3):invalid.startsWith(i+':')?invalid.slice(2):values[i]} onChange={e=>{const v=e.target.valueAsNumber;runCycle(false);save(0);if(!Number.isFinite(v)||v<p.min||v>p.max){error(i+':'+e.target.value);return}error('');track();set(values.with(i,v))}}/></span>
+<input aria-label={'Ajustar '+p.label} type="range" value={values[i]} disabled={guide&&axis!==i} min={p.min} max={p.max} step={p.step} onChange={e=>{runCycle(false);error('');track();set(values.with(i,+e.target.value));save(0)}}/><small className="between"><span>{fmt(p.min)}</span>{fmt(p.max)}</small></label>)}
 <div aria-live="polite" className="callout">{invalid?'Valor fuera del intervalo. La gráfica conserva los últimos datos válidos.':<>{m.output}<h1>{fmt(result,4)} {m.unit}</h1></>}</div>
 {lesson&&<LessonTools id={m.id}/>}
 </section>

@@ -12,7 +12,7 @@ page.on('response',r=>{if(r.status()>=400)list.push(r.url())})
 await page.goto('./');await expect(page.locator('.status')).toHaveText('Disponible offline',{timeout:15000})
 })
 test.afterEach(async({page})=>{expect(errors.get(page)).toEqual([])})
-test('15 módulos y 51 lecciones abren con gráficos finitos',async({page})=>{
+test('15 módulos y 71 lecciones abren con gráficos finitos',async({page})=>{
 for(const s of systems){
 await page.goto('./#sistema/'+s.id);await expect(page.locator('h1').first()).toHaveText(s.name)
 for(const m of models.filter(m=>m.system===s.id)){
@@ -65,7 +65,7 @@ await expect(page.getByText('Resultado · 1 de 1')).toBeVisible()
 await page.goto('./#flashcards')
 await page.getByText('Ver respuesta').click();await page.getByText('Bien · 3 d').click()
 await page.goto('./#progreso');await page.reload()
-await expect(page.getByText('1 / 51 lecciones')).toBeVisible()
+await expect(page.getByText('1 / 71 lecciones')).toBeVisible()
 await expect(page.locator('html')).toHaveAttribute('data-theme','light')
 await expect(page.locator('summary').first()).toContainText('1 / 1')
 })
@@ -102,3 +102,29 @@ if(route==='inicio')expect(await page.locator('.tag strong').evaluateAll(els=>el
 }
 })
 }
+test('ciclo presión-volumen, pausa y ajuste de la fase',async({page})=>{
+await page.goto('./#lab/pv')
+await page.getByText('Animar ciclo 3D').click()
+await expect(page.locator('canvas')).toBeVisible()
+await page.getByText('Pausar ciclo').click()
+await page.getByRole('spinbutton',{name:/Fase del ciclo/}).fill('0.5')
+await expect(page.getByText('Relajación isovolumétrica')).toBeVisible()
+await expect(page.getByText(/Fase 50 % · 50 mL/)).toBeVisible()
+await page.getByRole('spinbutton',{name:/Volumen telesistólico/}).fill('60')
+await expect(page.getByText(/Fase 50 % · 60 mL/)).toBeVisible()
+})
+test('respaldo, restablecimiento e importación',async({page})=>{
+await page.goto('./#leccion/ve')
+await page.getByLabel('Mis notas').fill('Ejemplo guardado')
+await page.goto('./#ajustes')
+const download=page.waitForEvent('download')
+await page.getByText('Exportar respaldo JSON').click()
+const path=await (await download).path()
+page.on('dialog',d=>d.accept())
+await page.getByText('Restablecer datos').click()
+await expect(page.getByText('Datos restablecidos')).toBeVisible()
+await page.locator('input[type=file]').setInputFiles(path)
+await expect(page.getByText('Respaldo importado')).toBeVisible()
+await page.goto('./#leccion/ve')
+await expect(page.getByLabel('Mis notas')).toHaveValue('Ejemplo guardado')
+})

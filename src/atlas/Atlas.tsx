@@ -8,11 +8,12 @@ import {cycle,fmt} from '../science/core'
 function Diagram({parts,select}:{parts:Part[],select:(s:string)=>void}){
 return <svg viewBox="-2 -2 4 4" role="img" aria-label="Proyección esquemática de las estructuras">{parts.map(({name,color,points,radius:[a,b]},i)=>{const [x,y]=points[0]
 return <g key={i} onClick={()=>select(name)}><title>{name}</title>{points.length===1?<ellipse cx={x} cy={-y} rx={a} ry={b} fill={color} opacity=".78"/>:<polyline points={points.map(([x,y])=>x+','+-y).join(' ')} stroke={color} strokeWidth={2*a} fill="none"/>}</g>})}</svg>}
-type Props={id:string,embedded?:boolean,phase?:number,rate?:number}
-function Scene({id,phase,rate}:Props){
+type Props={id:string,embedded?:boolean,phase?:number,rate?:number,volumes?:[number,number],tidal?:number}
+function Scene({id,phase,rate,volumes,tidal}:Props){
 const {user}=useUser()
 const div=useRef<HTMLDivElement>(null),api=useRef<((cmd:string)=>void)|null>(null)
-const parts=useMemo(()=>build(id,user.quality==='Ahorro'?12:user.quality==='Alta'?40:24),[id,user.quality])
+const ed=volumes?.[0]??120,es=volumes?.[1]??50
+const parts=useMemo(()=>build(id,user.quality==='Ahorro'?12:user.quality==='Alta'?40:24,ed,es,tidal),[id,user.quality,ed,es,tidal])
 const [part,select]=useState(''),[flat,fallback]=useState(false),[isolate,solo]=useState(false),[transparent,fade]=useState(false)
 const [play,start]=useState(!user.still&&!matchMedia('(prefers-reduced-motion:reduce)').matches),[position,set]=useState(0)
 const current=parts.find(b=>b.name===part)
@@ -67,20 +68,20 @@ if(hit)select(parts.find(p=>p.mesh===hit.object)!.name)}
 return()=>{cancelAnimationFrame(frame);orbit.dispose();resizeObserver.disconnect();observer.disconnect();parts.forEach(p=>{p.mesh.geometry.dispose();(p.mesh.material as T.Material).dispose()});renderer.dispose();renderer.forceContextLoss();canvas.remove();api.current=null}
 },[id,flat,parts,user.quality])
 useEffect(()=>api.current?.('draw'),[part,isolate,transparent,phase,play])
-const values=cycle(phase??position,120,50)
+const values=cycle(phase??position,ed,es)
 return <section className="stack"><div className="between wrap"><h2>{id}</h2><button onClick={()=>fallback(!flat)}>{flat?'Intentar 3D':'Vista 2D'}</button></div>
-<div ref={div} className="scene" aria-label={id+' · modelo esquemático'}>{flat&&<Diagram parts={parts.filter(p=>p.mesh.visible)} select={select}/>}</div>
+<div ref={div} className="scene" aria-label={id+' · modelo esquemático'}>{flat&&<Diagram parts={parts.filter(p=>!isolate||p.name===part||!part)} select={select}/>}</div>
 {!flat&&<><small>Arrastra para girar · Dos dedos para zoom y desplazamiento · Toca una estructura</small>
 <div className="row wrap">{['+','-','rotate','reset'].map((cmd,i)=><button key={cmd} onClick={()=>api.current?.(cmd)}>{['+','−','Girar','Centrar'][i]}</button>)}<button className={transparent?'selected':''} onClick={()=>fade(!transparent)}>Transparencia</button>
 {phase===undefined&&parts.some(p=>p.move)&&<button onClick={()=>start(!play)}>{play?'Pausar':'Animar'}</button>}</div>
-{id==='Corazón'&&<small>Fase {fmt((phase??position)*100,0)} % · {fmt(values.v,0)} mL · {fmt(values.p,0)} mmHg · Referencia 120/50 mL</small>}</>}
-<details open><summary>Estructuras · {part||'Todas'}</summary>
+{id==='Corazón'&&<small>Fase {fmt((phase??position)*100,0)} % · {fmt(values.v,0)} mL · {fmt(values.p,0)} mmHg · VTD/VTS {ed}/{es} mL</small>}</>}
+<details open={phase===undefined}><summary>Estructuras · {part||'Todas'}</summary>
 <div className="row wrap">{Array.from(new Set(parts.map(p=>p.name))).map(n=><button key={n} className={part===n?'selected':''} onClick={()=>{select(n===part?'':n);solo(false)}}>{n}</button>)}</div>
 {current&&<div className="callout">{current.note}<div className="between wrap"><a href={'#sistema/'+current.system}>Estudiar sistema →</a><button onClick={()=>solo(!isolate)}>{isolate?'Mostrar todas':'Aislar'}</button></div></div>}</details><small>Esquema funcional original, sin escala ni precisión anatómica clínica. Los colores distinguen estructuras.</small>
 </section>}
-export default function Atlas({id,embedded,phase,rate}:Props){
+export default function Atlas({id,embedded,phase,rate,volumes,tidal}:Props){
 const model=atlas.includes(id)?id:atlas[0],[other,compare]=useState('')
-if(embedded)return <Scene id={model} phase={phase} rate={rate}/>
+if(embedded)return <Scene id={model} phase={phase} rate={rate} volumes={volumes} tidal={tidal}/>
 return <Page title="Atlas 3D" desc="Exploración anatómica esquemática" action={<select aria-label="Modelo 3D" value={model} onChange={e=>location.hash='atlas/'+e.target.value}>{atlas.map(a=><option key={a}>{a}</option>)}</select>}>
 <div className="row wrap"><select aria-label="Comparar modelos" value={other} onChange={e=>compare(e.target.value)}><option value="">Sin comparación</option>{atlas.map(a=><option key={a} value={a}>Comparar · {a}</option>)}</select><a href="#inicio">Ilustración del tórax →</a></div>
 <div className={other?'duo':'single'}><Scene id={model}/>{other&&<Scene key={other} id={other}/>}</div></Page>}
