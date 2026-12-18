@@ -15,3 +15,6 @@ Siguiente paso: instalar herramientas y construir el motor independiente de la v
 
 ## Base
 Manifiesto, iconos, configuración de Vite, TypeScript, lint y service worker escritos. GitHub permite lectura y push en seco. Falta validar build y activación. Siguiente: probar ecuaciones y sus límites.
+
+## Motor científico
+51 fichas de cálculo y barrido, axón HH en worker y 10 escenarios de integración conceptual en src/science. Vitest 89/89, incluidos GC 5,25 y convergencia a dos pasos. Se corrigió la conversión de R y su referencia de prueba (891267681 Pa·s/m³ dividido por 133,322 y 60 000). La verificación numérica no es validación clínica. Siguiente: conectar currículo, registro y vistas.
