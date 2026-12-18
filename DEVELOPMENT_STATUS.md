@@ -27,3 +27,6 @@ Conectados los controles de cálculo, gráficas, superposición y exportación. 
 
 ## Estudio
 Exámenes, práctica, casos, 66 tarjetas con mazo personal, búsqueda textual, favoritos, respaldo, progreso y cuaderno implementados sin cuentas. Inglés parcial en navegación. Siguiente: incorporar atlas y validar todo en producción.
+
+## Atlas
+16 escenas paramétricas, selección por rayo y lista, movimiento y alternativa vectorial. Build inicial validado, inspección en Chromium de inicio, organismo, laboratorio y atlas. Corregida rotura de líneas de etiquetas y ruta local de Inter. Siguiente: validación E2E, documentación y publicación.

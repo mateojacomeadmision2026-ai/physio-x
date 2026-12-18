@@ -167,3 +167,19 @@ summary:hover{color:var(--cyan)}
 .flash h2{justify-content:center}
 .print{display:none}
 @media print{textarea{display:none}.print{display:block;white-space:pre-wrap}}
+.scene{background:radial-gradient(ellipse,#163855,#081326 80%);height:clamp(300px,54vh,620px);overflow:hidden;border-radius:14px}
+.scene svg,.scene canvas{width:100%;height:100%;display:block}
+.duo,.single{margin-top:16px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.duo section{margin:0}
+details .row{margin-top:14px}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.scene{height:330px}}
+.navlink.n4{font-size:.84rem;gap:10px}
+.tag,.tag.hot{--height:98cqh;--edge:clamp(102px,19cqw,165px);--len:max(3px,calc((50cqw - var(--edge))/var(--scale) - var(--offset)*var(--height) + var(--dy)))}
+.tag strong{width:max-content;white-space:nowrap}
+.tag .leader,.tag strong{top:calc(var(--dy)*var(--dir))}
+.tag .leader:before{transform:rotate(calc(-45deg*var(--dir)))}
+@container (max-aspect-ratio:1.15){.tag,.tag.hot{--height:88cqh;--edge:102px}}
+@container (max-aspect-ratio:.9){.tag,.tag.hot{--height:80cqh}}
+@container (max-width:440px){.tag,.tag.hot{--edge:86px}.tag strong{font-size:11px;padding:7px 9px}}
+@container (max-width:330px){.tag strong{font-size:10px;padding:5px 6px}.tag,.tag.hot{--edge:70px}}

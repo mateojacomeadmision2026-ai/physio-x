@@ -7,14 +7,14 @@ import {Tile} from './ui'
 import {useUser} from './store'
 import {cards} from './study/content'
 const organs:[string,number,number,number,'left'|'right',number][]=[
-['Cerebro',4,51,9,'left',16],['Pulmones',1,31,56,'left',48],['Hígado',6,41,89,'left',81],['Corazón',0,60,65,'right',56],['Tráquea',1,51,34,'right',27]]
+['Cerebro',4,51,9,'left',16],['Pulmones',1,31,56,'left',48],['Hígado',6,41,89,'left',76],['Corazón',0,60,65,'right',56],['Tráquea',1,51,34,'right',27]]
 export function BodyImage(){
 const [scale,zoom]=useState(1),[full,expand]=useState(false),[tags,show]=useState(true)
 useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape')expand(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[])
 return <div className={'hero panel '+(full?'full':'')}>
 <div className="bodyframe" style={{transform:'translateX(-50%) scale('+scale+')'}}>
 <img className="bodypic" src="./body.webp" alt="Ilustración del tórax y del cráneo en vista frontal"/>
-{organs.map(([name,id,x,y,dir,h])=><a key={name} aria-label={name} className={'tag '+dir+(id===0?' hot':'')} href={'#sistema/'+id} style={{'--dy':(h-y)+'cqh',left:x+'%',top:y+'%'} as CSSProperties}><span className="spot"/>{tags&&<><span className="leader"/><strong>{name}</strong></>}</a>)}
+{organs.map(([name,id,x,y,dir,h])=><a key={name} aria-label={name} className={'tag '+dir+(id===0?' hot':'')} href={'#sistema/'+id} style={{'--dy':-Math.abs(h-y)+'cqh','--dir':h>y?-1:1,'--offset':(dir==='left'?50-x:x-50)*.8/100,'--scale':scale,left:x+'%',top:y+'%'} as CSSProperties}><span className="spot"/>{tags&&<><span className="leader"/><strong>{name}</strong></>}</a>)}
 </div>
 <div className="heroTitle"><h2>Explorador humano</h2><small>Selecciona una estructura</small></div>
 <div className="heroActions"><button title="Mostrar u ocultar etiquetas" aria-pressed={tags} onClick={()=>show(!tags)}><Layers/></button><button title={full?'Reducir':'Ampliar'} onClick={()=>expand(!full)}>{full?<Minimize/>:<Maximize/>}</button></div>

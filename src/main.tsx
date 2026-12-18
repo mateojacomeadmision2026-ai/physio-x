@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client'
 import {Component,lazy,Suspense,useState,useEffect,type ReactNode} from 'react'
 import {LayoutDashboard,Layers,Box,FlaskConical,Activity,BookOpen,GraduationCap,NotebookPen,Calculator,ChartNoAxesColumn,Settings,Search,Moon,Sun,MessagesSquare, GalleryVerticalEnd,PanelLeft,Menu,X,CloudCheck,CloudOff,ChevronDown} from 'lucide-react'
-import '@fontsource-variable/inter/latin.css'
+import '@fontsource-variable/inter/index.css'
 import './style.css'
 import {empty,context,readStore,saveStore,type User} from './store'
 import {Home} from './Home'

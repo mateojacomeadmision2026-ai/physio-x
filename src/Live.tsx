@@ -2,7 +2,7 @@ import {useState,useEffect} from 'react'
 import {Play,Pause,RotateCcw,Save} from 'lucide-react'
 import {Page,Chart} from './ui'
 import {fmt,type Point} from './science/core'
-import {step,scenarios,rest,read,settings,metrics,type Body,type Metric} from './science/live'
+import {step,scenarios,rest,read,settings,metrics,type Metric} from './science/live'
 import {useUser} from './store'
 import {csv,journal} from './Lab'
 const initial={body:rest,samples:[rest],log:[] as number[][]}
