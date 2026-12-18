@@ -30,3 +30,6 @@ Exámenes, práctica, casos, 66 tarjetas con mazo personal, búsqueda textual, f
 
 ## Atlas
 16 escenas paramétricas, selección por rayo y lista, movimiento y alternativa vectorial. Build inicial validado, inspección en Chromium de inicio, organismo, laboratorio y atlas. Corregida rotura de líneas de etiquetas y ruta local de Inter. Siguiente: validación E2E, documentación y publicación.
+
+## Verificación
+Pruebas de navegación, restauración, atlas y anchos 320–1440 pasaron. La prueba offline detectó Vary: Origin en JS y CSS, se corrigió la consulta por URL local y se volvió a validar sin red. Añadidas las licencias de ejecución. La integración devuelve 403 en el POST de Pages y en Crossref. Siguiente: completar pasada integral y preparar publicación.
