@@ -12,3 +12,6 @@ Plan por orden de ejecución
 9. Pendiente — documentación, CI y publicación según permisos.
 
 Siguiente paso: instalar herramientas y construir el motor independiente de la vista.
+
+## Base
+Manifiesto, iconos, configuración de Vite, TypeScript, lint y service worker escritos. GitHub permite lectura y push en seco. Falta validar build y activación. Siguiente: probar ecuaciones y sus límites.
