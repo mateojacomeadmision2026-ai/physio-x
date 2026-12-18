@@ -1,3 +1,4 @@
+import {applied} from './applied'
 import {models} from '../science/models'
 import {calculate,initial} from '../science/core'
 export const sources=[
@@ -75,10 +76,10 @@ const syllabus=[
 'Un receptor descarga a 80 Hz al inicio y a 10 Hz tras mantener la presión. ¿Cómo se llama este cambio?','Adaptación','Reclutamiento','Sumación espacial','Disminuye la frecuencia durante una entrada sostenida. Se conserva una componente tónica.']
 ]
 export const systems=syllabus.map(([name,en,atlas,keywords,text,error,question,correct,b,c,why],id)=>({id,name,en,atlas,keywords,text,error,question,correct,b,c,why,lessons:models.filter(m=>m.system===id)}))
-export type Question={id:string,sys:number,question:string,correct:string,b?:string,c?:string,why:string,numeric?:number,lesson:string}
+export type Question={id:string,sys:number,question:string,correct:string,b?:string,c?:string,why:string,image?:number,graph?:boolean,numeric?:number,lesson:string}
 export const cases:Question[]=systems.map(s=>({...s,id:'case'+s.id,sys:s.id,lesson:s.lessons[0].id}))
-export const questions:Question[]=[...cases,...models.map(m=>{
+export const questions:Question[]=[...cases,...applied,...models.map(m=>{
 const x=initial(m), numeric=calculate(m,x)
 return {id:'calc'+m.id,sys:m.system,lesson:m.id,question:m.name+' · '+m.params.map((p,i)=>p.label+' = '+x[i]+' '+p.unit).join(', ')+'. Calcula «'+m.output+'» en '+m.unit+'.',correct:numeric.toPrecision(4),numeric,why:m.equation+'. '+m.notes}
 })]
-export const cards=[...models.map(m=>({id:m.id,sys:m.system,front:'¿Cómo se calcula? · '+m.name,back:m.equation+' ('+m.unit+'). '+m.notes})),...cases.map(q=>({id:q.id,sys:q.sys,front:q.question,back:q.correct+'. '+q.why}))]
+export const cards=[...models.map(m=>({id:m.id,sys:m.system,front:'¿Cómo se calcula? · '+m.name,back:m.equation+' ('+m.unit+'). '+m.notes})),...[...cases,...applied].map(q=>({id:q.id,sys:q.sys,front:q.question,back:q.correct+'. '+q.why}))]

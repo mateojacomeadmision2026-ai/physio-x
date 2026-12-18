@@ -33,3 +33,6 @@ Exámenes, práctica, casos, 66 tarjetas con mazo personal, búsqueda textual, f
 
 ## Verificación
 Pruebas de navegación, restauración, atlas y anchos 320–1440 pasaron. La prueba offline detectó Vary: Origin en JS y CSS, se corrigió la consulta por URL local y se volvió a validar sin red. Añadidas las licencias de ejecución. La integración devuelve 403 en el POST de Pages y en Crossref. Siguiente: completar pasada integral y preparar publicación.
+
+### Hito en main
+La primera versión pasada por Chromium (11/11) se envió a main en 574e6bd. Pages sigue deshabilitado por un 403 de la integración. Se incorporaron 34 preguntas de aplicación (15 gráficas, 4 imágenes y 15 de razonamiento) y tarjetas derivadas. 93 pruebas Vitest pasan. Siguiente: sincronización cardíaca y ampliar mecanismos específicos antes de la validación final.
