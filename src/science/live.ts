@@ -13,19 +13,19 @@ export const settings = [
   "Aporte de glucosa",
 ];
 export const scenarios: Record<string, number[]> = {
-  Reposo: [0, 0, 0, 0, 0, 0, 0, 0 ,0,0,0],
-  "Ejercicio moderado": [45, 0, 0, 0, 0, 0, 0, 0 ,0,0,0],
-  "Ejercicio intenso": [100, 0, 0, 0, 0, 0, 0, 0 ,0,0,0],
-  Estrés: [0, 80, 0, 0, 0, 0, 0, 0 ,0,0,0],
-  Deshidratación: [0, 0, 80, 0, 0, 0, 0, 0 ,0,0,0],
-  Hipoventilación: [0, 0, 0, 80, 0, 0, 0, 0 ,0,0,0],
-  Altitud: [0, 0, 0, 0, 80, 0, 0, 0 ,0,0,0],
-  Calor: [0, 0, 0, 0, 0, 90, 0, 0 ,0,0,0],
-  Frío: [0, 0, 0, 0, 0, 0, 90, 0 ,0,0,0],
-  "Al ponerse de pie": [0, 0, 0, 0, 0, 0, 0, 100 ,0,0,0],
-  "Contractilidad reducida":[0,0,0,0,0,0,0,0,80,0,0],
-  "Filtración reducida":[0,0,0,0,0,0,0,0,0,60,0],
-  "Estímulo de glucosa":[0,0,0,0,0,0,0,0,0,0,80],
+  Reposo: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "Ejercicio moderado": [45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "Ejercicio intenso": [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  Estrés: [0, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  Deshidratación: [0, 0, 80, 0, 0, 0, 0, 0, 0, 0, 0],
+  Hipoventilación: [0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0],
+  Altitud: [0, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0],
+  Calor: [0, 0, 0, 0, 0, 90, 0, 0, 0, 0, 0],
+  Frío: [0, 0, 0, 0, 0, 0, 90, 0, 0, 0, 0],
+  "Al ponerse de pie": [0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0],
+  "Contractilidad reducida": [0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 0],
+  "Filtración reducida": [0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 0],
+  "Estímulo de glucosa": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80],
 };
 export const rest = {
   time: 0,
@@ -39,7 +39,10 @@ export const rest = {
   feedback: 0,
   bar: 760,
   heat: 37,
- kf:12.5, glucose:1, insulin:1, glucagon:1,
+  kf: 12.5,
+  glucose: 1,
+  insulin: 1,
+  glucagon: 1,
 };
 export type Body = typeof rest;
 export function read(b: Body) {
@@ -58,7 +61,10 @@ export function read(b: Body) {
     vo: b.vo,
     ph: 6.1 + Math.log10(24 / (0.03 * b.co2)),
     heat: b.heat,
- gfr:10*b.kf, glucose:b.glucose,insulin:b.insulin,glucagon:b.glucagon,
+    gfr: 10 * b.kf,
+    glucose: b.glucose,
+    insulin: b.insulin,
+    glucagon: b.glucagon,
     feedback: b.feedback,
   };
 }
@@ -76,7 +82,10 @@ export const metrics: Record<Metric, [string, string]> = {
   vo: ["Consumo de O₂", "mL/min"],
   heat: ["Temperatura", "°C"],
   feedback: ["Barorreflejo", "u. rel."],
- gfr:["Filtración","mL/min"],glucose:["Glucosa","u. rel."],insulin:["Insulina","u. rel."],glucagon:["Glucagón","u. rel."],
+  gfr: ["Filtración", "mL/min"],
+  glucose: ["Glucosa", "u. rel."],
+  insulin: ["Insulina", "u. rel."],
+  glucagon: ["Glucagón", "u. rel."],
 };
 export function step(b: Body, values: number[], dt = 0.25): Body {
   if (
@@ -85,7 +94,9 @@ export function step(b: Body, values: number[], dt = 0.25): Body {
     !(dt > 0 && dt <= 0.5)
   )
     throw Error("Parámetros de integración");
-  const [e, s, v, h, a, w, f, o, deficit, renal, intake] = values.map((x) => x / 100);
+  const [e, s, v, h, a, w, f, o, deficit, renal, intake] = values.map(
+    (x) => x / 100,
+  );
   const towards = (x: number, y: number, t: number) =>
     x + (y - x) * -Math.expm1(-dt / t);
   const { pam, va } = read(b);
@@ -97,17 +108,25 @@ export function step(b: Body, values: number[], dt = 0.25): Body {
   const next = {
     time: b.time + dt,
     // Isolated glomerular challenge at fixed net pressure, and normalized negative feedback loop.
-    kf:towards(b.kf,12.5*(1-renal),30),
-    glucose:towards(b.glucose,1+intake+.25*(b.glucagon-b.insulin),240),
-    insulin:towards(b.insulin,1+1.2*(b.glucose-1),90),
-    glucagon:towards(b.glucagon,1-.6*(b.glucose-1),120),
+    kf: towards(b.kf, 12.5 * (1 - renal), 30),
+    glucose: towards(
+      b.glucose,
+      1 + intake + 0.25 * (b.glucagon - b.insulin),
+      240,
+    ),
+    insulin: towards(b.insulin, 1 + 1.2 * (b.glucose - 1), 90),
+    glucagon: towards(b.glucagon, 1 - 0.6 * (b.glucose - 1), 120),
     feedback,
     fc: towards(
       b.fc,
       72 + 90 * e + 22 * s + 16 * feedback + 11 * a + 10 * w,
       5,
     ),
-    vs: towards(b.vs, (75 + 26 * e - 22 * v - 14 * o)*(1-.35*deficit), 2),
+    vs: towards(
+      b.vs,
+      (75 + 26 * e - 22 * v - 14 * o) * (1 - 0.35 * deficit),
+      2,
+    ),
     r: towards(
       b.r,
       (16.5 / (1 + 1.45 * e)) *

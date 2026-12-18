@@ -727,36 +727,301 @@ add(
 );
 export { models };
 // Additional mechanisms. These exercises isolate variables deliberately.
-system=0
-add('pr','Tránsito eléctrico cardíaco','Intervalo hasta activación ventricular','ms','Δt = t auricular + t nodal + t His',[p('Retraso nodal','ms',50,180,100),p('Tránsito auricular','ms',20,55,35),p('Tránsito His-Purkinje inicial','ms',20,50,30)],(n,a,h)=>n+a+h,'Tres etapas en serie desde inicio de la activación auricular. El retraso nodal favorece el llenado antes de activar ventrículos. Representación del intervalo PR sin vías accesorias ni efectos de la frecuencia.',c)
-add('baro','Respuesta barorrefleja','Cambio de frecuencia','lpm','ΔFC = −g ΔP (1 − exp(−t / τ))',[time(30,5),p('Escalón de presión',mm,-30,30,-15),p('Ganancia','lpm/mmHg',.2,1.2,.8,.1),p('Constante de tiempo','s',1,10,4)],(t,b,g,h)=>-g*b*(1-Math.exp(-t/h)),'El aumento de presión activa receptores de estiramiento y favorece la respuesta vagal. Lazo abierto con perturbación sostenida y constantes ilustrativas. En Organismo en vivo la presión vuelve a afectar la respuesta.',c)
-system=1
-add('air','Resistencia de vías aéreas','Flujo de aire','L/s','Flujo = ΔP / Raw',[p('Gradiente de presión','cmH₂O',-5,5,1,.1),p('Resistencia','cmH₂O·s/L',1,12,2,.1)],(a,b)=>a/b,'La presión en la boca menos la alveolar genera flujo positivo al inspirar. Aproximación lineal para un conducto, sin turbulencia ni colapso dinámico.')
-system=2
-add('active','Transporte activo de un catión','Trabajo reversible','kJ/mol','ΔG = [RT ln(C₂/C₁) + F ΔV/1000] / 1000',[p('Concentración de destino',t,1,160,145),p('Concentración de origen',t,1,160,12),p('Potencial destino − origen','mV',-100,100,70),temp],(b,a,v,T)=>(8.314462618*(T+273.15)*Math.log(b/a)+96485.33212*v/1000)/1000,'Mover un mol de catión monovalente a un medio más concentrado y positivo requiere energía. ΔG positivo es el trabajo mínimo en ese sentido. Con ΔG negativo el transporte es favorable. No incluye pérdidas del transportador.')
-system=3
-add('medulla','Gradiente corticomedular','Osmolaridad local','mOsm/L','Osm = 300 + x (M − 300)',[p('Profundidad relativa','fracción',0,1,.5,.01),p('Máximo medular','mOsm/L',300,1200,900,10)],(a,b)=>300+a*(b-300),'Interpolación espacial. El transporte de NaCl y el reciclaje de urea contribuyen al gradiente, que preservan los vasos rectos. El perfil real no es lineal ni constante.',c)
-add('adh','Acción de la ADH','Osmolaridad de salida','mOsm/L','U = U₀ + a (M − U₀)',[p('Equilibración por permeabilidad','fracción',0,1,.4,.01),p('Medio medular','mOsm/L',300,1200,900,10),p('Entrada al colector','mOsm/L',70,250,100,5)],(a,b,i)=>i+a*(b-i),'Al aumentar la ADH se insertan acuaporinas y el fluido puede acercarse al equilibrio con la médula. Fracción de equilibrio ilustrativa, no concentración de hormona. Sin arrastre de solutos.',c)
-add('freewater','Aclaramiento de agua libre','Agua libre',ml,'CH₂O = V (1 − Uosm / Posm)',[p('Osmolalidad urinaria','mOsm/kg',50,1200,600,5),urine,p('Osmolalidad plasmática','mOsm/kg',270,320,300)],(a,b,h)=>b*(1-a/h),'Se resta al flujo urinario el aclaramiento osmolar. Un valor negativo indica conservación renal de agua respecto a una excreción isoosmótica. Densidades aproximadas iguales.')
-system=4
-add('reflex','Arco reflejo','Latencia total','ms','t = 1000 L (1/va + 1/ve) + d',[p('Longitud de cada rama','m',.1,1.5,.8,.01),p('Velocidad aferente','m/s',10,110,80),p('Velocidad eferente','m/s',10,100,50),p('Retraso central','ms',.5,5,1,.1)],(a,b,h,d)=>1000*a*(1/b+1/h)+d,'La aferencia lleva información del receptor a médula y la eferencia transmite la orden. Dos trayectos de igual longitud. No incluye unión neuromuscular ni respuesta mecánica.')
-add('autonomic','Balance autónomo','Frecuencia sinusal','lpm','FC = 100 + 50 S − 40 P',[p('Actividad simpática','fracción',0,1,.1,.01),p('Actividad vagal','fracción',0,1,.75,.01)],(a,b)=>100+50*a-40*b,'El simpático favorece el automatismo sinusal y el vago lo frena. La suma es una analogía de efectos opuestos con coeficientes arbitrarios, no una estimación de tono autónomo.',c)
-system=5
-add('recruit','Reclutamiento motor','Fuerza total','N','F = n × f',[p('Unidades activas','unidades',0,100,20),p('Fuerza por unidad','N',.1,2,.5,.1)],(a,b)=>a*b,'El reclutamiento suma unidades motoras. Se han igualado sus fuerzas. En músculo real suelen activarse primero unidades pequeñas y resistentes a fatiga.',c)
-add('tetany','Sumación y tétanos','Tensión media relativa',pct,'F = 100 f³ / (f³ + f₅₀³)',[p('Frecuencia de estímulo','Hz',0,100,40),p('Frecuencia media','Hz',15,50,25)],(a,b)=>100*a**3/(a**3+b**3),'Los estímulos próximos dejan calcio residual. La suma mecánica alcanza una meseta. Analogía sigmoidal de fuerza media, no permite determinar la fusión completa de las sacudidas.',c)
-system=6
-add('absorb','Absorción intestinal','Fracción absorbida',pct,'F = 100 (1 − exp(−kt))',[time(180,45,'min',1),p('Constante de absorción','min⁻¹',.005,.1,.02,.005)],(a,b)=>100*(1-Math.exp(-a*b)),'Solución de dM/dt = −kM para un bolo luminal bien mezclado. No hay entrada nueva ni saturación. Se excluye metabolismo de primer paso.',d)
-add('gastrin','Inhibición de la secreción gástrica','Señal de gastrina',u,'G = Gmax / (1 + 10^(pH₅₀ − pH))',[p('Acidez luminal','pH',1,6,3,.1),p('Punto medio','pH',2,4,3,.1),p('Máximo',u,.1,2,1,.1)],(a,b,g)=>g/(1+10**(b-a)),'El ácido favorece liberación de somatostatina que frena gastrina. Curva conceptual de inhibición con punto medio ajustable, sin aporte nervioso ni proteínas alimentarias.',c)
-system=7
-add('thyroid','Eje hipotálamo-hipófisis-tiroides','Señal de TSH',u,'TSH = TRH / (1 + T²)',[p('Señal tiroidea T',u,0,3,1,.05),p('Estímulo de TRH',u,0,3,2,.05)],(a,b)=>b/(1+a*a),'La TRH favorece secreción de TSH. El aumento de hormona tiroidea reduce esa señal. Relación estática normalizada con retroalimentación negativa. No estima valores séricos.',c)
-add('stress','Eje suprarrenal','Cambio de cortisol',u,'ΔC = A (1 − exp(−t / 10)) exp(−t / 60)',[time(240,30,'min',1),p('Pulso de ACTH',u,0,4,2,.05)],(a,b)=>b*(1-Math.exp(-a/10))*Math.exp(-a/60),'La CRH estimula ACTH y esta estimula cortisol. Se representa una respuesta transitoria a un pulso con dos tiempos sintéticos en minutos. La caída resume retirada del estímulo y depuración.',c)
-add('calcium','Calcio y paratiroides','Respuesta de PTH',u,'PTH = 1 / (1 + (Ca / K)⁶)',[p('Calcio ionizado',t,.8,1.6,1.2,.01),p('Punto medio K',t,1,1.4,1.2,.01)],(a,b)=>1/(1+(a/b)**6),'Un aumento de calcio activa el receptor sensible al calcio y disminuye la secreción de PTH. Curva de respuesta normalizada sin remodelado óseo ni calcitriol.',c)
-system=8
-add('visc','Hematocrito y viscosidad','Viscosidad relativa',u,'ηr = (1 − H)⁻²',[p('Hematocrito','fracción',.1,.6,.45,.01)],a=>(1-a)**-2,'Al aumentar la fracción de células crece la resistencia al movimiento. Curva conceptual sin agregación ni deformación celular y sin dependencia de la velocidad de cizalla.',c)
-add('epo','Producción eritrocitaria','Masa relativa',pct,'M = 100 + A (1 − exp(−t / τ))',[time(120,30,'días',1),p('Cambio sostenido de producción',pct,-30,30,15),p('Constante de renovación','días',50,150,100)],(a,b,h)=>100+b*(1-Math.exp(-a/h)),'Una señal sostenida de eritropoyetina favorece la eritropoyesis. Compartimento con retirada proporcional y cambio de producción instantáneo. Sin retardo de maduración ni limitación de hierro.',c)
-system=9
-add('lh','Señal ovulatoria','Actividad relativa de LH',u,'LH = 1 + A exp(−((día − d)/1,2)²)',[p('Día','día',1,28,14),p('Centro del pico d','día',11,17,14),p('Amplitud',u,1,8,5)],(a,b,h)=>1+h*gauss(a,b,1.2),'Con estradiol alto sostenido, la respuesta hipofisaria puede pasar a retroalimentación positiva. El pico de LH favorece ovulación. Centro arbitrario, sin utilidad para estimar fertilidad.',c)
-system=11
-add('atp','Producción de ATP','ATP equivalente','mmol','ATP = 2 G + 2,5 NADH + 1,5 FADH₂',[p('NADH mitocondrial','mmol',0,12,8),p('FADH₂','mmol',0,4,2),p('Glucosa en glucólisis','mmol',0,2,1,.1)],(n,f,g)=>2*g+2.5*n+1.5*f,'Se suman el ATP neto glucolítico y equivalentes aproximados de oxidación de coenzimas en la mitocondria. Entradas independientes, sin GTP ni lanzaderas. No representa el rendimiento total por glucosa.',c)
+system = 0;
+add(
+  "pr",
+  "Tránsito eléctrico cardíaco",
+  "Intervalo hasta activación ventricular",
+  "ms",
+  "Δt = t auricular + t nodal + t His",
+  [
+    p("Retraso nodal", "ms", 50, 180, 100),
+    p("Tránsito auricular", "ms", 20, 55, 35),
+    p("Tránsito His-Purkinje inicial", "ms", 20, 50, 30),
+  ],
+  (n, a, h) => n + a + h,
+  "Tres etapas en serie desde inicio de la activación auricular. El retraso nodal favorece el llenado antes de activar ventrículos. Representación del intervalo PR sin vías accesorias ni efectos de la frecuencia.",
+  c,
+);
+add(
+  "baro",
+  "Respuesta barorrefleja",
+  "Cambio de frecuencia",
+  "lpm",
+  "ΔFC = −g ΔP (1 − exp(−t / τ))",
+  [
+    time(30, 5),
+    p("Escalón de presión", mm, -30, 30, -15),
+    p("Ganancia", "lpm/mmHg", 0.2, 1.2, 0.8, 0.1),
+    p("Constante de tiempo", "s", 1, 10, 4),
+  ],
+  (t, b, g, h) => -g * b * (1 - Math.exp(-t / h)),
+  "El aumento de presión activa receptores de estiramiento y favorece la respuesta vagal. Lazo abierto con perturbación sostenida y constantes ilustrativas. En Organismo en vivo la presión vuelve a afectar la respuesta.",
+  c,
+);
+system = 1;
+add(
+  "air",
+  "Resistencia de vías aéreas",
+  "Flujo de aire",
+  "L/s",
+  "Flujo = ΔP / Raw",
+  [
+    p("Gradiente de presión", "cmH₂O", -5, 5, 1, 0.1),
+    p("Resistencia", "cmH₂O·s/L", 1, 12, 2, 0.1),
+  ],
+  (a, b) => a / b,
+  "La presión en la boca menos la alveolar genera flujo positivo al inspirar. Aproximación lineal para un conducto, sin turbulencia ni colapso dinámico.",
+);
+system = 2;
+add(
+  "active",
+  "Transporte activo de un catión",
+  "Trabajo reversible",
+  "kJ/mol",
+  "ΔG = [RT ln(C₂/C₁) + F ΔV/1000] / 1000",
+  [
+    p("Concentración de destino", t, 1, 160, 145),
+    p("Concentración de origen", t, 1, 160, 12),
+    p("Potencial destino − origen", "mV", -100, 100, 70),
+    temp,
+  ],
+  (b, a, v, T) =>
+    (8.314462618 * (T + 273.15) * Math.log(b / a) + (96485.33212 * v) / 1000) /
+    1000,
+  "Mover un mol de catión monovalente a un medio más concentrado y positivo requiere energía. ΔG positivo es el trabajo mínimo en ese sentido. Con ΔG negativo el transporte es favorable. No incluye pérdidas del transportador.",
+);
+system = 3;
+add(
+  "medulla",
+  "Gradiente corticomedular",
+  "Osmolaridad local",
+  "mOsm/L",
+  "Osm = 300 + x (M − 300)",
+  [
+    p("Profundidad relativa", "fracción", 0, 1, 0.5, 0.01),
+    p("Máximo medular", "mOsm/L", 300, 1200, 900, 10),
+  ],
+  (a, b) => 300 + a * (b - 300),
+  "Interpolación espacial. El transporte de NaCl y el reciclaje de urea contribuyen al gradiente, que preservan los vasos rectos. El perfil real no es lineal ni constante.",
+  c,
+);
+add(
+  "adh",
+  "Acción de la ADH",
+  "Osmolaridad de salida",
+  "mOsm/L",
+  "U = U₀ + a (M − U₀)",
+  [
+    p("Equilibración por permeabilidad", "fracción", 0, 1, 0.4, 0.01),
+    p("Medio medular", "mOsm/L", 300, 1200, 900, 10),
+    p("Entrada al colector", "mOsm/L", 70, 250, 100, 5),
+  ],
+  (a, b, i) => i + a * (b - i),
+  "Al aumentar la ADH se insertan acuaporinas y el fluido puede acercarse al equilibrio con la médula. Fracción de equilibrio ilustrativa, no concentración de hormona. Sin arrastre de solutos.",
+  c,
+);
+add(
+  "freewater",
+  "Aclaramiento de agua libre",
+  "Agua libre",
+  ml,
+  "CH₂O = V (1 − Uosm / Posm)",
+  [
+    p("Osmolalidad urinaria", "mOsm/kg", 50, 1200, 600, 5),
+    urine,
+    p("Osmolalidad plasmática", "mOsm/kg", 270, 320, 300),
+  ],
+  (a, b, h) => b * (1 - a / h),
+  "Se resta al flujo urinario el aclaramiento osmolar. Un valor negativo indica conservación renal de agua respecto a una excreción isoosmótica. Densidades aproximadas iguales.",
+);
+system = 4;
+add(
+  "reflex",
+  "Arco reflejo",
+  "Latencia total",
+  "ms",
+  "t = 1000 L (1/va + 1/ve) + d",
+  [
+    p("Longitud de cada rama", "m", 0.1, 1.5, 0.8, 0.01),
+    p("Velocidad aferente", "m/s", 10, 110, 80),
+    p("Velocidad eferente", "m/s", 10, 100, 50),
+    p("Retraso central", "ms", 0.5, 5, 1, 0.1),
+  ],
+  (a, b, h, d) => 1000 * a * (1 / b + 1 / h) + d,
+  "La aferencia lleva información del receptor a médula y la eferencia transmite la orden. Dos trayectos de igual longitud. No incluye unión neuromuscular ni respuesta mecánica.",
+);
+add(
+  "autonomic",
+  "Balance autónomo",
+  "Frecuencia sinusal",
+  "lpm",
+  "FC = 100 + 50 S − 40 P",
+  [
+    p("Actividad simpática", "fracción", 0, 1, 0.1, 0.01),
+    p("Actividad vagal", "fracción", 0, 1, 0.75, 0.01),
+  ],
+  (a, b) => 100 + 50 * a - 40 * b,
+  "El simpático favorece el automatismo sinusal y el vago lo frena. La suma es una analogía de efectos opuestos con coeficientes arbitrarios, no una estimación de tono autónomo.",
+  c,
+);
+system = 5;
+add(
+  "recruit",
+  "Reclutamiento motor",
+  "Fuerza total",
+  "N",
+  "F = n × f",
+  [
+    p("Unidades activas", "unidades", 0, 100, 20),
+    p("Fuerza por unidad", "N", 0.1, 2, 0.5, 0.1),
+  ],
+  (a, b) => a * b,
+  "El reclutamiento suma unidades motoras. Se han igualado sus fuerzas. En músculo real suelen activarse primero unidades pequeñas y resistentes a fatiga.",
+  c,
+);
+add(
+  "tetany",
+  "Sumación y tétanos",
+  "Tensión media relativa",
+  pct,
+  "F = 100 f³ / (f³ + f₅₀³)",
+  [
+    p("Frecuencia de estímulo", "Hz", 0, 100, 40),
+    p("Frecuencia media", "Hz", 15, 50, 25),
+  ],
+  (a, b) => (100 * a ** 3) / (a ** 3 + b ** 3),
+  "Los estímulos próximos dejan calcio residual. La suma mecánica alcanza una meseta. Analogía sigmoidal de fuerza media, no permite determinar la fusión completa de las sacudidas.",
+  c,
+);
+system = 6;
+add(
+  "absorb",
+  "Absorción intestinal",
+  "Fracción absorbida",
+  pct,
+  "F = 100 (1 − exp(−kt))",
+  [
+    time(180, 45, "min", 1),
+    p("Constante de absorción", "min⁻¹", 0.005, 0.1, 0.02, 0.005),
+  ],
+  (a, b) => 100 * (1 - Math.exp(-a * b)),
+  "Solución de dM/dt = −kM para un bolo luminal bien mezclado. No hay entrada nueva ni saturación. Se excluye metabolismo de primer paso.",
+  d,
+);
+add(
+  "gastrin",
+  "Inhibición de la secreción gástrica",
+  "Señal de gastrina",
+  u,
+  "G = Gmax / (1 + 10^(pH₅₀ − pH))",
+  [
+    p("Acidez luminal", "pH", 1, 6, 3, 0.1),
+    p("Punto medio", "pH", 2, 4, 3, 0.1),
+    p("Máximo", u, 0.1, 2, 1, 0.1),
+  ],
+  (a, b, g) => g / (1 + 10 ** (b - a)),
+  "El ácido favorece liberación de somatostatina que frena gastrina. Curva conceptual de inhibición con punto medio ajustable, sin aporte nervioso ni proteínas alimentarias.",
+  c,
+);
+system = 7;
+add(
+  "thyroid",
+  "Eje hipotálamo-hipófisis-tiroides",
+  "Señal de TSH",
+  u,
+  "TSH = TRH / (1 + T²)",
+  [
+    p("Señal tiroidea T", u, 0, 3, 1, 0.05),
+    p("Estímulo de TRH", u, 0, 3, 2, 0.05),
+  ],
+  (a, b) => b / (1 + a * a),
+  "La TRH favorece secreción de TSH. El aumento de hormona tiroidea reduce esa señal. Relación estática normalizada con retroalimentación negativa. No estima valores séricos.",
+  c,
+);
+add(
+  "stress",
+  "Eje suprarrenal",
+  "Cambio de cortisol",
+  u,
+  "ΔC = A (1 − exp(−t / 10)) exp(−t / 60)",
+  [time(240, 30, "min", 1), p("Pulso de ACTH", u, 0, 4, 2, 0.05)],
+  (a, b) => b * (1 - Math.exp(-a / 10)) * Math.exp(-a / 60),
+  "La CRH estimula ACTH y esta estimula cortisol. Se representa una respuesta transitoria a un pulso con dos tiempos sintéticos en minutos. La caída resume retirada del estímulo y depuración.",
+  c,
+);
+add(
+  "calcium",
+  "Calcio y paratiroides",
+  "Respuesta de PTH",
+  u,
+  "PTH = 1 / (1 + (Ca / K)⁶)",
+  [
+    p("Calcio ionizado", t, 0.8, 1.6, 1.2, 0.01),
+    p("Punto medio K", t, 1, 1.4, 1.2, 0.01),
+  ],
+  (a, b) => 1 / (1 + (a / b) ** 6),
+  "Un aumento de calcio activa el receptor sensible al calcio y disminuye la secreción de PTH. Curva de respuesta normalizada sin remodelado óseo ni calcitriol.",
+  c,
+);
+system = 8;
+add(
+  "visc",
+  "Hematocrito y viscosidad",
+  "Viscosidad relativa",
+  u,
+  "ηr = (1 − H)⁻²",
+  [p("Hematocrito", "fracción", 0.1, 0.6, 0.45, 0.01)],
+  (a) => (1 - a) ** -2,
+  "Al aumentar la fracción de células crece la resistencia al movimiento. Curva conceptual sin agregación ni deformación celular y sin dependencia de la velocidad de cizalla.",
+  c,
+);
+add(
+  "epo",
+  "Producción eritrocitaria",
+  "Masa relativa",
+  pct,
+  "M = 100 + A (1 − exp(−t / τ))",
+  [
+    time(120, 30, "días", 1),
+    p("Cambio sostenido de producción", pct, -30, 30, 15),
+    p("Constante de renovación", "días", 50, 150, 100),
+  ],
+  (a, b, h) => 100 + b * (1 - Math.exp(-a / h)),
+  "Una señal sostenida de eritropoyetina favorece la eritropoyesis. Compartimento con retirada proporcional y cambio de producción instantáneo. Sin retardo de maduración ni limitación de hierro.",
+  c,
+);
+system = 9;
+add(
+  "lh",
+  "Señal ovulatoria",
+  "Actividad relativa de LH",
+  u,
+  "LH = 1 + A exp(−((día − d)/1,2)²)",
+  [
+    p("Día", "día", 1, 28, 14),
+    p("Centro del pico d", "día", 11, 17, 14),
+    p("Amplitud", u, 1, 8, 5),
+  ],
+  (a, b, h) => 1 + h * gauss(a, b, 1.2),
+  "Con estradiol alto sostenido, la respuesta hipofisaria puede pasar a retroalimentación positiva. El pico de LH favorece ovulación. Centro arbitrario, sin utilidad para estimar fertilidad.",
+  c,
+);
+system = 11;
+add(
+  "atp",
+  "Producción de ATP",
+  "ATP equivalente",
+  "mmol",
+  "ATP = 2 G + 2,5 NADH + 1,5 FADH₂",
+  [
+    p("NADH mitocondrial", "mmol", 0, 12, 8),
+    p("FADH₂", "mmol", 0, 4, 2),
+    p("Glucosa en glucólisis", "mmol", 0, 2, 1, 0.1),
+  ],
+  (n, f, g) => 2 * g + 2.5 * n + 1.5 * f,
+  "Se suman el ATP neto glucolítico y equivalentes aproximados de oxidación de coenzimas en la mitocondria. Entradas independientes, sin GTP ni lanzaderas. No representa el rendimiento total por glucosa.",
+  c,
+);
 export const find = (id: string) =>
   models.find((m) => m.id === id) ?? models[0];
