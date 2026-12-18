@@ -1,17 +1,26 @@
-# PHYSIO X · registro de desarrollo
-Repositorio vacío comprobado, sin AGENTS.md. Node 24, npm 11, Chromium y Git disponibles.
-Plan por orden de ejecución
-1. En desarrollo — base React/TS, rutas hash y PWA local.
-2. Pendiente — registro de modelos tipados y validación.
-3. Pendiente — currículo prioritario.
-4. Pendiente — sistemas complementarios.
-5. Pendiente — atlas esquemático y alternativas 2D.
-6. Pendiente — estado integrado.
-7. Pendiente — estudio, laboratorio, evaluación y progreso.
-8. Pendiente — comprobaciones científicas, de interfaz y offline.
-9. Pendiente — documentación, CI y publicación según permisos.
+# PHYSIO X · Estado del desarrollo
 
-Siguiente paso: instalar herramientas y construir el motor independiente de la vista.
+Primera entrega funcional, alcance parcial. Los apartados históricos de abajo corresponden a hitos y no sustituyen este resumen. Al retomar, revisar git status -sb, git log y los últimos resultados de Actions. No reiniciar el proyecto.
+
+| Fase | Estado | Evidencia y pendientes |
+|---|---|---|
+| 1. Fundaciones | Validada en Chromium | Rutas, instalación de dependencias, caché e IndexedDB. Pendiente instalación física en Safari |
+| 2. Motor | Implementada | 71 modelos de barrido, axón y organismo. Pruebas numéricas, sin validación biomédica |
+| 3. Sistemas prioritarios | En desarrollo | Seis áreas con práctica y evaluación. Ampliar lecciones autónomas y especificidad de casos |
+| 4. Complementarios | En desarrollo | Nueve áreas adicionales. Faltan simuladores específicos como hemostasia, compatibilidad sanguínea y regulación reproductiva completa |
+| 5. Atlas | Implementada | 16 escenas esquemáticas, alternativa vectorial y selección desde Inicio. Pendientes vistas de corte y mayor detalle anatómico |
+| 6. Integración | En desarrollo | 13 escenarios. Bucle hemodinámico, ventilación, temperatura y dos experimentos aislados. Faltan homeostasis iónica e integración renal sostenida |
+| 7. Aprendizaje | En desarrollo | 71 lecciones/prácticas, 15 casos, 120 preguntas y 120 tarjetas. Objetivos futuros 600 y 300, revisión por docentes e inglés completo |
+| 8. Calidad | Validada para el alcance local | Instalación limpia, tipos, lint, build, 120 pruebas Vitest y 15 Playwright aprobadas. Falta revisión académica, accesibilidad asistida y dispositivos físicos |
+| 9. Entrega | En desarrollo | Repositorio público main y workflow. El sitio sigue sin publicar. Código de la primera ejecución aprobado en GitHub Actions y artefacto creado. Falta habilitar Pages |
+
+**Siguiente acción externa.** La integración devuelve HTTP 403 al intentar activar Pages. El primer intento de deploy recibió HTTP 404. En Settings → Pages elegir GitHub Actions y ejecutar el flujo manualmente en main. Verificar la dirección emitida según docs/DEPLOYMENT.md. El flujo actualizado consulta has_pages para omitir el despliegue mientras el sitio esté desactivado.
+
+**Siguiente acción de desarrollo.** Verificar en las publicaciones originales las fuentes de docs/REFERENCES.md y ampliar las unidades de hematología con objetivos, evaluación y supuestos revisados. Los enlaces externos a OpenStax, PMC y Crossref no se pudieron validar en esta red. Conservar la separación entre parámetros sintéticos, modelos dinámicos y analogías.
+
+**Última prueba manual local.** Producción servida bajo /physio-x/ en un servidor estático, caché preparada, red desconectada y recarga en 390 px. Se seleccionó Corazón en el modelo 3D del panel, se abrió la lección de gasto cardíaco y se obtuvo 5,25 L/min. Las capturas actualizadas están en docs. El borrador de configuración de nube espera revisión y publicación separadas.
+
+## Historial de ejecución
 
 ## Base
 Manifiesto, iconos, configuración de Vite, TypeScript, lint y service worker escritos. GitHub permite lectura y push en seco. Falta validar build y activación. Siguiente: probar ecuaciones y sus límites.
