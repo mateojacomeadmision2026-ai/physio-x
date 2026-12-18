@@ -1,4 +1,4 @@
-import { useState, useEffect, type CSSProperties } from "react";
+import { lazy, Suspense, useState, useEffect, type CSSProperties } from "react";
 import {
   HeartPulse,
   Wind,
@@ -25,6 +25,7 @@ import { rest, read } from "./science/live";
 import { Tile } from "./ui";
 import { useUser } from "./store";
 import { cards } from "./study/content";
+const Atlas = lazy(() => import("./atlas/Atlas"));
 const organs: [string, number, number, number, "left" | "right", number][] = [
   ["Cerebro", 4, 51, 9, "left", 16],
   ["Pulmones", 1, 31, 56, "left", 48],
@@ -33,16 +34,28 @@ const organs: [string, number, number, number, "left" | "right", number][] = [
   ["Tráquea", 1, 51, 34, "right", 27],
 ];
 export function BodyImage() {
+  const [spatial, enter] = useState(false);
   const [scale, zoom] = useState(1),
     [full, expand] = useState(false),
     [tags, show] = useState(true);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") expand(false);
+      if (e.key === "Escape") {
+        expand(false);
+        enter(false);
+      }
     };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
+  if (spatial)
+    return (
+      <div className={"hero panel spatial " + (full ? "full" : "")}>
+        <Suspense fallback={<p>Cargando atlas…</p>}>
+          <Atlas id="Organismo" close={() => enter(false)} />
+        </Suspense>
+      </div>
+    );
   return (
     <div className={"hero panel " + (full ? "full" : "")}>
       <div
@@ -119,9 +132,9 @@ export function BodyImage() {
           <Minus />
         </button>
       </div>
-      <a href="#atlas" className="atlasButton">
-        <Box /> Abrir atlas 3D <ArrowRight size={16} />
-      </a>
+      <button onClick={() => enter(true)} className="atlasButton">
+        <Box /> Explorar en 3D <ArrowRight size={16} />
+      </button>
     </div>
   );
 }

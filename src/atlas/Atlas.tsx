@@ -49,12 +49,13 @@ function Diagram({
 type Props = {
   id: string;
   embedded?: boolean;
+  close?: () => void;
   phase?: number;
   rate?: number;
   volumes?: [number, number];
   tidal?: number;
 };
-function Scene({ id, phase, rate, volumes, tidal }: Props) {
+function Scene({ id, phase, rate, volumes, tidal, close }: Props) {
   const { user } = useUser();
   const div = useRef<HTMLDivElement>(null),
     api = useRef<((cmd: string) => void) | null>(null);
@@ -248,6 +249,38 @@ function Scene({ id, phase, rate, volumes, tidal }: Props) {
     [part, isolate, transparent, phase, play],
   );
   const values = cycle(phase ?? position, ed, es);
+  if (close)
+    return (
+      <div className="inlineBody">
+        <div className="between">
+          <button onClick={close}>← Ilustración</button>
+          <a href="#atlas">Atlas completo →</a>
+        </div>
+        <div className="scene" ref={div} aria-label="Organismo esquemático">
+          {flat && <Diagram parts={parts} select={select} />}
+        </div>
+        <small>
+          {flat
+            ? "Esquema 2D · WebGL no disponible"
+            : "Modelo esquemático · Arrastra para girar"}
+        </small>
+        <div className="between">
+          <select
+            aria-label="Órgano"
+            value={part}
+            onChange={(e) => select(e.target.value)}
+          >
+            <option value="">Elegir estructura</option>
+            {Array.from(new Set(parts.map((p) => p.name))).map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+          <a href={"#sistema/" + (current?.system ?? 13)}>
+            {current ? "Estudiar" : "Integración"} →
+          </a>
+        </div>
+      </div>
+    );
   return (
     <section className="stack">
       <div className="between wrap">
@@ -338,6 +371,7 @@ function Scene({ id, phase, rate, volumes, tidal }: Props) {
 export default function Atlas({
   id,
   embedded,
+  close,
   phase,
   rate,
   volumes,
@@ -345,10 +379,11 @@ export default function Atlas({
 }: Props) {
   const model = atlas.includes(id) ? id : atlas[0],
     [other, compare] = useState("");
-  if (embedded)
+  if (embedded || close)
     return (
       <Scene
         id={model}
+        close={close}
         phase={phase}
         rate={rate}
         volumes={volumes}

@@ -213,3 +213,16 @@ test("manifest, cobertura de caché y detección de un recurso perdido", async (
   expect(info).toEqual({ sizes: [192, 512], lost: true, start: "./" });
   await expect(page.locator(".status")).toHaveText("Sin caché");
 });
+test("selección anatómica desde el panel sin salir al atlas", async ({
+  page,
+}) => {
+  await page.getByText("Explorar en 3D").click();
+  await expect(page.locator(".inlineBody canvas")).toBeVisible();
+  await page
+    .getByLabel("Órgano", { exact: true })
+    .selectOption({ label: "Corazón" });
+  await page.getByText("Estudiar →").click();
+  await expect(
+    page.getByRole("heading", { name: "Cardiovascular" }),
+  ).toBeVisible();
+});

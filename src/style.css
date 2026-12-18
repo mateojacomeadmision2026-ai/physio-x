@@ -1372,3 +1372,36 @@ section section .scene {
     width: 100%;
   }
 }
+.hero .atlasButton,
+.inlineBody button {
+  width: auto;
+}
+.inlineBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  gap: 10px;
+  background: var(--card);
+  color: var(--fg);
+}
+.inlineBody .scene {
+  flex: 1;
+  min-height: 0;
+}
+.inlineBody .between a {
+  flex-shrink: 0;
+  font-size: 0.83rem;
+}
+.inlineBody select {
+  flex: 1;
+}
+@media (max-width: 390px) {
+  .inlineBody {
+    padding: 10px;
+  }
+  .inlineBody .between a {
+    font-size: 0.74rem;
+  }
+}
