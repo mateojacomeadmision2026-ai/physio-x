@@ -155,3 +155,8 @@ section+section,.cols+section,section+.cols{margin-top:var(--gap)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .still *{transition:none!important;animation:none!important}
 @media print{aside,header,.mobile,button,.btn,input[type=range],.notice{display:none!important}.main{margin:0}*{color:black!important;background:white!important}.cols{display:block}section{break-inside:avoid}textarea{height:120px}}
+.param input[type=number]{width:94px;text-align:right}
+label select{width:100%;margin-top:6px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:9px}
+.metrics button{flex-direction:column;gap:4px;text-align:left;align-items:flex-start}
+.metrics b{font-size:1.03rem}

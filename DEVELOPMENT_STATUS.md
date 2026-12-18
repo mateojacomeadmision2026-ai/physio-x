@@ -21,3 +21,6 @@ Manifiesto, iconos, configuración de Vite, TypeScript, lint y service worker es
 
 ## Currículo y panel
 15 introducciones con correlaciones y casos, 51 lecciones de modelo en preparación. Esquema local de IndexedDB, estado y rutas montados. Bibliografía identificada, HTTP 403 del proxy a OpenStax y PMC, lectura externa no verificada. Faltan los módulos de ruta y comprobar la interfaz. Siguiente: laboratorio y organismo.
+
+## Experimentos
+Conectados los controles de cálculo, gráficas, superposición y exportación. Organismo integrado con historial de entradas por segundo y límite de 1800 s. Pendiente comprobar en navegador y reproducir. Siguiente: herramientas de estudio y atlas.
