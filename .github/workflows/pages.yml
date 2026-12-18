@@ -10,6 +10,8 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      enabled: ${{ steps.site.outputs.enabled }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,8 +29,20 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist/
+      - name: Comprobar la activación de GitHub Pages
+        id: site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" != true ]; then
+            echo "::notice::Activa Settings > Pages > GitHub Actions y ejecuta de nuevo el workflow."
+            echo "Paquete disponible. Para publicar, activa [GitHub Actions en Pages](https://github.com/$GITHUB_REPOSITORY/settings/pages) y vuelve a ejecutar el flujo." >> "$GITHUB_STEP_SUMMARY"
+          fi
   pages:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: needs.quality.outputs.enabled == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: quality
     runs-on: ubuntu-latest
     permissions:
