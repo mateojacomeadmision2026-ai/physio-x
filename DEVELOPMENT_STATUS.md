@@ -24,3 +24,6 @@ Manifiesto, iconos, configuración de Vite, TypeScript, lint y service worker es
 
 ## Experimentos
 Conectados los controles de cálculo, gráficas, superposición y exportación. Organismo integrado con historial de entradas por segundo y límite de 1800 s. Pendiente comprobar en navegador y reproducir. Siguiente: herramientas de estudio y atlas.
+
+## Estudio
+Exámenes, práctica, casos, 66 tarjetas con mazo personal, búsqueda textual, favoritos, respaldo, progreso y cuaderno implementados sin cuentas. Inglés parcial en navegación. Siguiente: incorporar atlas y validar todo en producción.

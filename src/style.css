@@ -160,3 +160,10 @@ label select{width:100%;margin-top:6px}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:9px}
 .metrics button{flex-direction:column;gap:4px;text-align:left;align-items:flex-start}
 .metrics b{font-size:1.03rem}
+details{padding:16px 0;border-bottom:1px solid var(--line)}
+summary{cursor:pointer}
+summary:hover{color:var(--cyan)}
+.flash{padding:36px 18px;border:1px solid var(--line);border-radius:14px;background:var(--raised);text-align:center}
+.flash h2{justify-content:center}
+.print{display:none}
+@media print{textarea{display:none}.print{display:block;white-space:pre-wrap}}
