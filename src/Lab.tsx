@@ -1,3 +1,4 @@
+import { steps } from "./science/workings";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { Download, Printer, RotateCcw, Save } from "lucide-react";
 import { Chart, LessonTools, Page, Ref, SelectModel } from "./ui";
@@ -127,7 +128,7 @@ function Example({ m, values }: { m: Model; values: number[] }) {
           .map((p, i) => p.label + " = " + fmt(values[i], 4) + " " + p.unit)
           .join(" · ")}
       </p>
-      → {m.output} ={" "}
+      <p>{steps(m.id, values)}</p>→ {m.output} ={" "}
       <b>
         {fmt(calculate(m, values), 4)} {m.unit}
       </b>

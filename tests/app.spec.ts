@@ -188,3 +188,28 @@ test("respaldo, restablecimiento e importación", async ({ page }) => {
   await page.goto("./#leccion/ve");
   await expect(page.getByLabel("Mis notas")).toHaveValue("Ejemplo guardado");
 });
+test("manifest, cobertura de caché y detección de un recurso perdido", async ({
+  page,
+}) => {
+  const info = await page.evaluate(async () => {
+    const data = await (await fetch("./manifest.webmanifest")).json();
+    const sizes = await Promise.all(
+      data.icons.map(async (icon: { src: string }) => {
+        const x = new Image();
+        x.src = icon.src;
+        await x.decode();
+        return x.width;
+      }),
+    );
+    const reg = await navigator.serviceWorker.ready;
+    const name = (await caches.keys()).find((k) =>
+      k.startsWith("physio-" + reg.scope + "-"),
+    )!;
+    const cache = await caches.open(name);
+    const lost = await cache.delete("./organ0.webp");
+    dispatchEvent(new Event("offline"));
+    return { sizes, lost, start: data.start_url };
+  });
+  expect(info).toEqual({ sizes: [192, 512], lost: true, start: "./" });
+  await expect(page.locator(".status")).toHaveText("Sin caché");
+});

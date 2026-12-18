@@ -1,3 +1,5 @@
+import { en } from "../locales/en";
+import { help } from "../science/workings";
 import { useState } from "react";
 import { Bookmark, Download, Printer, Search } from "lucide-react";
 import { Page, Chart, LessonList, Ref, LessonLink } from "../ui";
@@ -168,7 +170,9 @@ function Exam({ id }: { id: string }) {
             <Stimulus q={q} />
             {q.numeric !== undefined ? (
               <>
-                <p>{find(q.lesson).equation}</p>
+                <p>
+                  {find(q.lesson).equation} {help[q.lesson]}
+                </p>
                 <input
                   disabled={show}
                   aria-label="Respuesta numérica"
@@ -429,6 +433,7 @@ function SearchPage({ route }: { route: string }) {
         q,
         [
           m.name,
+          en[m.id],
           m.id,
           m.equation,
           m.notes,
@@ -498,7 +503,7 @@ function SearchPage({ route }: { route: string }) {
             {result.map((m) => (
               <details key={m.id} open={tutor || (!!q && result.length < 4)}>
                 <summary>
-                  {m.name} · {systems[m.system].name}
+                  {m.name} · {systems[m.system].name} · {en[m.id]}
                 </summary>
                 <div className="callout">
                   {m.equation} · {m.unit}

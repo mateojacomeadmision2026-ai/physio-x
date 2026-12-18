@@ -43,10 +43,7 @@ export const schema = z.object({
     z.object({
       due: z.number(),
       days: z.number(),
-      history: z
-        .array(z.tuple([z.number(), z.number()]))
-        .min(1)
-        .max(1801),
+      history: z.array(z.tuple([z.number(), z.number()])).min(1),
     }),
   ),
   exams: z.array(
@@ -116,7 +113,11 @@ const connect = () =>
   });
 export async function readStore() {
   const db = await connect();
-  return validate((await db.get("user", "v1")) ?? empty);
+  try {
+    return validate((await db.get("user", "v1")) ?? empty);
+  } finally {
+    db.close();
+  }
 }
 export async function saveStore(x: User) {
   const db = await connect();
@@ -136,7 +137,11 @@ export function review(
   now = Date.now(),
 ) {
   const days =
-    grade === 0 ? 0 : grade === 1 ? 1 : Math.max(3, (r?.days ?? 0) * 2);
+    grade === 0
+      ? 0
+      : grade === 1
+        ? 1
+        : Math.min(365, Math.max(3, (r?.days ?? 0) * 2));
   return {
     days,
     due: now + (days ? days * 86400000 : 600000),

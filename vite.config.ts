@@ -15,7 +15,12 @@ export default defineConfig({
           withFileTypes: true,
         })
           .filter((d) => d.isFile() && d.name !== "sw.js")
-          .map((d) => d.parentPath.replace(/^dist/, "\.") + "/" + d.name);
+          .map(
+            (d) =>
+              d.parentPath.replace(/^dist/, ".").replaceAll("\\", "/") +
+              "/" +
+              d.name,
+          );
         const worker = readFileSync("sw.js", "utf8");
         const hash = createHash("sha256").update(worker);
         for (const f of files.sort())

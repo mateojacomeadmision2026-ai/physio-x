@@ -42,3 +42,6 @@ La primera versión pasada por Chromium (11/11) se envió a main en 574e6bd. Pag
 
 ## Motor 1.1
 Añadidas perturbaciones de contractilidad, Kf y glucosa con migración de entradas 1.0 y validación de versión. Las últimas dos pruebas son aisladas. Pasaron 119 pruebas locales tras usar una tolerancia de 10⁻¹² para el cierre del bucle (error de seno de π de unos 5 × 10⁻¹⁵). Los 13 recorridos pasaron antes de esta ampliación. Próximo paso: nueva instalación, documentación y validación integral final.
+
+## Registro y validación
+Instalación reproducida con npm ci en Node 24. Pasan lint, tipos, compilación, 120 pruebas Vitest y 14 de Chromium, incluida la pérdida de un recurso de caché. Las 71 fichas y términos ingleses se comprueban contra el código. Configuración de nube guardada como borrador (install_script y start_skill). Próximo paso: completar manuales y comprobar permisos del workflow.
